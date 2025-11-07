@@ -209,6 +209,8 @@ app.post('/api/launch', async (req, res) => {
 
     // Launch browser with Puppeteer
     console.log(`Launching browser for ${cookieData.websiteName}...`);
+    console.log(`Target URL: ${cookieData.websiteUrl}`);
+    console.log(`Cookies to inject: ${cookieData.cookies.length}`);
 
     const browser = await puppeteer.launch({
       headless: false, // Show browser window
@@ -221,34 +223,79 @@ app.post('/api/launch', async (req, res) => {
 
     const page = await browser.newPage();
 
-    // First navigate to the domain to set cookies
-    await page.goto(cookieData.websiteUrl, { waitUntil: 'domcontentloaded' });
+    // Extract base URL (protocol + hostname) for initial navigation
+    const urlObj = new URL(cookieData.websiteUrl);
+    const baseUrl = `${urlObj.protocol}//${urlObj.hostname}`;
+
+    console.log(`Navigating to base URL: ${baseUrl}`);
+
+    // First navigate to the base domain (required to set cookies)
+    await page.goto(baseUrl, {
+      waitUntil: 'domcontentloaded',
+      timeout: 30000
+    });
+
+    console.log('Setting cookies...');
+    let cookiesSet = 0;
+    let cookiesFailed = 0;
 
     // Set all cookies
     for (const cookie of cookieData.cookies) {
       try {
+        // Format domain correctly for Puppeteer
+        let cookieDomain = cookie.domain || cookieData.domain;
+
+        // Remove leading dot if present (Puppeteer requirement)
+        if (cookieDomain && cookieDomain.startsWith('.')) {
+          cookieDomain = cookieDomain.substring(1);
+        }
+
+        // Ensure domain matches the URL hostname or is a parent domain
+        if (!urlObj.hostname.endsWith(cookieDomain)) {
+          cookieDomain = urlObj.hostname;
+        }
+
+        // Convert expires to Unix timestamp (seconds) if needed
+        let expires = undefined;
+        if (cookie.expirationDate) {
+          // If expirationDate is already a Unix timestamp, use it
+          // Otherwise convert from milliseconds to seconds
+          expires = cookie.expirationDate > 10000000000
+            ? Math.floor(cookie.expirationDate / 1000)
+            : cookie.expirationDate;
+        }
+
         // Puppeteer cookie format
         const puppeteerCookie = {
           name: cookie.name,
           value: cookie.value,
-          domain: cookie.domain || cookieData.domain,
+          domain: cookieDomain,
           path: cookie.path || '/',
-          expires: cookie.expirationDate || undefined,
+          expires: expires,
           httpOnly: cookie.httpOnly || false,
           secure: cookie.secure || false,
           sameSite: cookie.sameSite || 'Lax'
         };
 
         await page.setCookie(puppeteerCookie);
+        cookiesSet++;
+        console.log(`✓ Set cookie: ${cookie.name} (domain: ${cookieDomain})`);
       } catch (cookieError) {
-        console.error(`Error setting cookie ${cookie.name}:`, cookieError.message);
+        cookiesFailed++;
+        console.error(`✗ Error setting cookie ${cookie.name}:`, cookieError.message);
       }
     }
 
-    // Reload page with cookies
-    await page.goto(cookieData.websiteUrl, { waitUntil: 'networkidle2' });
+    console.log(`Cookies set: ${cookiesSet}/${cookieData.cookies.length} (${cookiesFailed} failed)`);
 
-    console.log(`Browser launched successfully for ${cookieData.websiteName}`);
+    // Now navigate to the actual target URL with cookies applied
+    console.log(`Navigating to target URL: ${cookieData.websiteUrl}`);
+    await page.goto(cookieData.websiteUrl, {
+      waitUntil: 'networkidle2',
+      timeout: 30000
+    });
+
+    console.log(`✓ Browser launched successfully for ${cookieData.websiteName}`);
 
     // Store session
     const sessionId = uuidv4();
@@ -263,7 +310,9 @@ app.post('/api/launch', async (req, res) => {
     res.json({
       success: true,
       message: `Browser launched for ${cookieData.websiteName}`,
-      sessionId
+      sessionId,
+      cookiesApplied: cookiesSet,
+      cookiesFailed: cookiesFailed
     });
 
   } catch (error) {
