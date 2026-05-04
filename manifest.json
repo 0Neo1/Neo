@@ -1,6 +1,5 @@
 {
-"update_url": "https://clients2.google.com/service/update2/crx",
-
+  "update_url": "https://clients2.google.com/service/update2/crx",
   "manifest_version": 3,
   "name": "Neo",
   "description": "Just for help",
@@ -20,6 +19,26 @@
     "default_title": "Neo"
   },
   "author": "Loc Mai",
-  "permissions": ["cookies", "tabs"],
-  "host_permissions": ["http://*/*", "https://*/*"]
+  "permissions": [
+    "cookies",
+    "tabs"
+  ],
+  "host_permissions": [
+    "http://*/*",
+    "https://*/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "http://localhost:3000/*",
+        "http://127.0.0.1:3000/*"
+      ],
+      "js": [
+        "content.js"
+      ]
+    }
+  ]
 }

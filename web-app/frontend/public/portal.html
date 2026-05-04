@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MATRIX - System Access Portal</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500;600&family=Rajdhani:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --matrix-primary: #00ff41;
+            --matrix-dark: #0d0208;
+            --matrix-darker: #000000;
+            --matrix-bg: #0a0e0d;
+            --matrix-border: #1a3a2e;
+            --matrix-glow: rgba(0, 255, 65, 0.15);
+            --matrix-glow-strong: rgba(0, 255, 65, 0.3);
+        }
+
+        body {
+            font-family: 'IBM Plex Mono', monospace;
+            background: var(--matrix-darker);
+            color: var(--matrix-primary);
+            overflow-x: hidden;
+            position: relative;
+            min-height: 100vh;
+        }
+
+        /* Matrix Rain Background */
+        #matrix-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            opacity: 0.15;
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        /* Header */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 30px 50px;
+            border-bottom: 1px solid var(--matrix-border);
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(10px);
+            margin-bottom: 50px;
+        }
+
+        .logo {
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 2.5rem;
+            font-weight: 700;
+            text-shadow: 0 0 20px var(--matrix-glow-strong);
+            letter-spacing: 12px;
+            position: relative;
+        }
+
+        .logo::after {
+            content: '';
+            position: absolute;
+            bottom: -8px;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, var(--matrix-primary), transparent);
+        }
+
+        .subtitle {
+            font-size: 0.75rem;
+            color: rgba(0, 255, 65, 0.6);
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            margin-top: 8px;
+            font-weight: 300;
+        }
+
+        /* Profile Button */
+        .profile-btn {
+            position: relative;
+            background: transparent;
+            border: 1px solid var(--matrix-primary);
+            color: var(--matrix-primary);
+            padding: 12px 28px;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.9rem;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .profile-btn:hover {
+            background: var(--matrix-glow);
+            box-shadow: 0 0 20px var(--matrix-glow-strong);
+            transform: translateY(-2px);
+        }
+
+        .profile-btn::before {
+            content: '●';
+            margin-right: 10px;
+            color: var(--matrix-primary);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.4;
+            }
+        }
+
+        /* Profile Dropdown */
+        .profile-dropdown {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            margin-top: 15px;
+            background: var(--matrix-dark);
+            border: 1px solid var(--matrix-primary);
+            padding: 25px;
+            min-width: 280px;
+            box-shadow: 0 8px 32px rgba(0, 255, 65, 0.2);
+            display: none;
+            z-index: 1000;
+        }
+
+        .profile-dropdown.show {
+            display: block;
+            animation: slideDown 0.3s ease;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .profile-info {
+            margin-bottom: 18px;
+            padding-bottom: 18px;
+            border-bottom: 1px solid var(--matrix-border);
+        }
+
+        .profile-label {
+            font-size: 0.7rem;
+            color: rgba(0, 255, 65, 0.5);
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 300;
+        }
+
+        .profile-value {
+            font-size: 1rem;
+            color: var(--matrix-primary);
+            font-weight: 500;
+        }
+
+        .logout-btn {
+            width: 100%;
+            background: transparent;
+            border: 1px solid #ff0033;
+            color: #ff0033;
+            padding: 12px;
+            font-family: 'IBM Plex Mono', monospace;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            transition: all 0.3s ease;
+            margin-top: 12px;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        .logout-btn:hover {
+            background: rgba(255, 0, 51, 0.1);
+            box-shadow: 0 0 20px rgba(255, 0, 51, 0.3);
+        }
+
+        /* Auth Section */
+        .auth-container {
+            max-width: 500px;
+            margin: 80px auto;
+            background: rgba(10, 14, 13, 0.95);
+            border: 1px solid var(--matrix-primary);
+            padding: 50px;
+            box-shadow: 0 0 60px var(--matrix-glow-strong);
+        }
+
+        .auth-title {
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 1.8rem;
+            font-weight: 600;
+            text-align: center;
+            margin-bottom: 40px;
+            letter-spacing: 6px;
+        }
+
+        .form-group {
+            margin-bottom: 28px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 10px;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: rgba(0, 255, 65, 0.7);
+            font-weight: 400;
+        }
+
+        .form-input {
+            width: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid var(--matrix-border);
+            color: var(--matrix-primary);
+            padding: 15px;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-input:focus {
+            outline: none;
+            box-shadow: 0 0 15px var(--matrix-glow);
+            border-color: var(--matrix-primary);
+            background: rgba(0, 0, 0, 0.7);
+        }
+
+        .auth-btn {
+            width: 100%;
+            background: transparent;
+            border: 1px solid var(--matrix-primary);
+            color: var(--matrix-primary);
+            padding: 16px;
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            transition: all 0.3s ease;
+            margin-top: 15px;
+        }
+
+        .auth-btn:hover {
+            background: var(--matrix-glow);
+            box-shadow: 0 0 30px var(--matrix-glow-strong);
+            transform: translateY(-2px);
+        }
+
+        .auth-switch {
+            text-align: center;
+            margin-top: 25px;
+            font-size: 0.85rem;
+            color: rgba(0, 255, 65, 0.6);
+            letter-spacing: 1px;
+        }
+
+        .error-message {
+            background: rgba(255, 0, 51, 0.1);
+            border: 1px solid #ff0033;
+            color: #ff0033;
+            padding: 15px;
+            margin-bottom: 25px;
+            text-align: center;
+            display: none;
+            font-size: 0.85rem;
+        }
+
+        /* Main Content */
+        .main-content {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 50px 40px;
+        }
+
+        .section-title {
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 1.6rem;
+            font-weight: 600;
+            margin-bottom: 50px;
+            text-align: center;
+            letter-spacing: 8px;
+            text-transform: uppercase;
+            position: relative;
+            padding-bottom: 20px;
+        }
+
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            height: 2px;
+            background: var(--matrix-primary);
+            box-shadow: 0 0 10px var(--matrix-glow-strong);
+        }
+
+        /* Module Grid */
+        .modules-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 30px;
+            margin-top: 60px;
+        }
+
+        .module-card {
+            background: rgba(10, 14, 13, 0.7);
+            border: 1px solid var(--matrix-border);
+            padding: 40px 30px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            backdrop-filter: blur(5px);
+        }
+
+        .module-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, var(--matrix-glow), transparent);
+            transition: left 0.6s ease;
+        }
+
+        .module-card:hover::before {
+            left: 100%;
+        }
+
+        .module-card:hover {
+            border-color: var(--matrix-primary);
+            box-shadow: 0 8px 32px var(--matrix-glow-strong);
+            transform: translateY(-8px);
+            background: rgba(10, 14, 13, 0.9);
+        }
+
+        .module-name {
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 1.5rem;
+            font-weight: 600;
+            text-align: center;
+            margin-bottom: 30px;
+            color: var(--matrix-primary);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .launch-btn {
+            width: 100%;
+            background: transparent;
+            border: 1px solid var(--matrix-primary);
+            color: var(--matrix-primary);
+            padding: 14px;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.85rem;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .launch-btn:hover {
+            background: var(--matrix-glow);
+            box-shadow: 0 0 25px var(--matrix-glow-strong);
+            transform: translateY(-2px);
+        }
+
+        .no-data {
+            text-align: center;
+            font-size: 1rem;
+            color: rgba(0, 255, 65, 0.5);
+            padding: 80px 20px;
+            border: 1px dashed var(--matrix-border);
+            margin: 60px 0;
+            font-weight: 300;
+        }
+
+        /* Loading */
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            backdrop-filter: blur(10px);
+        }
+
+        .spinner {
+            border: 3px solid rgba(0, 255, 65, 0.1);
+            border-top: 3px solid var(--matrix-primary);
+            border-radius: 50%;
+            width: 70px;
+            height: 70px;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        .loading-text {
+            margin-top: 25px;
+            font-size: 1rem;
+            color: var(--matrix-primary);
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            font-weight: 300;
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            bottom: -100px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--matrix-dark);
+            border: 1px solid var(--matrix-primary);
+            color: var(--matrix-primary);
+            padding: 20px 50px;
+            z-index: 10000;
+            transition: bottom 0.4s ease;
+            box-shadow: 0 0 40px var(--matrix-glow-strong);
+            font-size: 0.9rem;
+            letter-spacing: 2px;
+        }
+
+        .toast.show {
+            bottom: 50px;
+        }
+
+        .toast.error {
+            border-color: #ff0033;
+            color: #ff0033;
+            box-shadow: 0 0 40px rgba(255, 0, 51, 0.4);
+        }
+
+        .toast.success {
+            border-color: var(--matrix-primary);
+            color: var(--matrix-primary);
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* Subtle Grid Overlay */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image:
+                linear-gradient(rgba(0, 255, 65, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 255, 65, 0.03) 1px, transparent 1px);
+            background-size: 50px 50px;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* Scanlines Effect */
+        body::after {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: repeating-linear-gradient(0deg,
+                    rgba(0, 0, 0, 0.1),
+                    rgba(0, 0, 0, 0.1) 1px,
+                    transparent 1px,
+                    transparent 2px);
+            pointer-events: none;
+            z-index: 1000;
+            opacity: 0.3;
+        }
+
+        /* Extension Modal Styles */
+        .extension-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10000;
+        }
+
+        .extension-modal-content {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            border: 1px solid rgba(0, 217, 255, 0.3);
+            border-radius: 16px;
+            padding: 32px;
+            max-width: 500px;
+            width: 90%;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+        }
+
+        .extension-modal-content h2 {
+            color: #00d9ff;
+            margin-bottom: 16px;
+            font-size: 24px;
+        }
+
+        .extension-modal-content p {
+            color: rgba(255, 255, 255, 0.8);
+            margin-bottom: 24px;
+            line-height: 1.6;
+        }
+
+        .extension-steps {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 24px;
+        }
+
+        .extension-steps .step {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .extension-steps .step:last-child {
+            border-bottom: none;
+        }
+
+        .extension-steps .step-num {
+            width: 28px;
+            height: 28px;
+            background: linear-gradient(135deg, #00d9ff, #0066ff);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 14px;
+            flex-shrink: 0;
+        }
+
+        .extension-steps code {
+            background: rgba(0, 217, 255, 0.2);
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-family: monospace;
+            color: #00d9ff;
+        }
+
+        .extension-buttons {
+            display: flex;
+            gap: 12px;
+        }
+
+        .extension-buttons .btn-download {
+            flex: 1;
+            padding: 14px 24px;
+            background: linear-gradient(135deg, #00d9ff, #0066ff);
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .extension-buttons .btn-download:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0, 217, 255, 0.3);
+        }
+
+        .extension-buttons .btn-close {
+            padding: 14px 24px;
+            background: transparent;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 8px;
+            color: white;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .extension-buttons .btn-close:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        /* Mobile Responsive Styles */
+        @media screen and (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                padding: 20px 15px;
+                gap: 15px;
+                text-align: center;
+            }
+
+            .logo {
+                font-size: 1.8rem;
+                letter-spacing: 6px;
+            }
+
+            .subtitle {
+                font-size: 0.65rem;
+                letter-spacing: 2px;
+            }
+
+            .profile-btn {
+                padding: 10px 20px;
+                font-size: 0.75rem;
+                letter-spacing: 1px;
+                width: 100%;
+                max-width: 200px;
+            }
+
+            .profile-dropdown {
+                position: absolute;
+                top: 100%;
+                left: 50%;
+                right: auto;
+                transform: translateX(-50%);
+                margin-top: 10px;
+                min-width: 250px;
+                max-width: 90vw;
+                border-radius: 8px;
+                z-index: 1001;
+            }
+
+            .header {
+                position: relative;
+                z-index: 100;
+            }
+
+            .main-content {
+                padding: 20px 15px;
+            }
+
+            .section-title {
+                font-size: 1.2rem;
+                letter-spacing: 4px;
+                margin-bottom: 30px;
+            }
+
+            .modules-grid {
+                grid-template-columns: 1fr;
+                gap: 15px;
+                margin-top: 30px;
+            }
+
+            .module-card {
+                padding: 25px 20px;
+            }
+
+            .module-name {
+                font-size: 1.2rem;
+                margin-bottom: 20px;
+            }
+
+            .launch-btn {
+                padding: 12px;
+                font-size: 0.75rem;
+                letter-spacing: 2px;
+            }
+
+            .auth-container {
+                margin: 40px 15px;
+                padding: 30px 20px;
+            }
+
+            .auth-title {
+                font-size: 1.4rem;
+                letter-spacing: 4px;
+            }
+
+            .container {
+                padding: 10px;
+            }
+        }
+
+        @media screen and (max-width: 480px) {
+            .header {
+                padding: 15px 10px;
+            }
+
+            .logo {
+                font-size: 1.5rem;
+                letter-spacing: 4px;
+            }
+
+            .profile-btn {
+                padding: 8px 16px;
+                font-size: 0.7rem;
+            }
+
+            .section-title {
+                font-size: 1rem;
+                letter-spacing: 3px;
+            }
+
+            .module-card {
+                padding: 20px 15px;
+            }
+
+            .module-name {
+                font-size: 1rem;
+            }
+
+            .main-content {
+                padding: 15px 10px;
+            }
+
+            .extension-modal-content {
+                padding: 20px;
+                margin: 10px;
+            }
+
+            .extension-modal-content h2 {
+                font-size: 1.2rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Matrix Background -->
+    <canvas id="matrix-bg"></canvas>
+
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div>
+                <div class="logo">MATRIX</div>
+                <div class="subtitle">System Access Portal</div>
+            </div>
+            <div style="position: relative;">
+                <button class="profile-btn" id="profileBtn" style="display: none;">
+                    <span id="profileUsername">USER</span>
+                </button>
+                <div class="profile-dropdown" id="profileDropdown">
+                    <div class="profile-info">
+                        <div class="profile-label">Identity</div>
+                        <div class="profile-value" id="dropdownUsername">-</div>
+                    </div>
+                    <div class="profile-info">
+                        <div class="profile-label">Access Level</div>
+                        <div class="profile-value">Authorized</div>
+                    </div>
+                    <button class="logout-btn" id="logoutBtn">Disconnect</button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Auth Section -->
+        <div id="authSection" class="auth-container hidden">
+            <div class="auth-title">SYSTEM LOGIN</div>
+            <div id="authErrorMessage" class="error-message"></div>
+            <form id="authForm">
+                <div class="form-group">
+                    <label class="form-label" for="username">Identity</label>
+                    <input type="text" class="form-input" id="username" required autocomplete="username"
+                        placeholder="Enter username">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="password">Access Code</label>
+                    <input type="password" class="form-input" id="password" autocomplete="current-password"
+                        placeholder="Enter password (leave blank for guest)">
+                </div>
+                <button type="submit" class="auth-btn">Authenticate</button>
+            </form>
+            <div class="auth-switch">
+                <span>🔒 Contact Administrator for New Identity</span>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <main id="mainContent" class="main-content hidden">
+            <div class="section-title">Available Modules</div>
+            <div id="modulesGrid" class="modules-grid">
+                <p class="no-data">NO MODULES LOADED<br><small
+                        style="font-size: 0.75rem; margin-top: 15px; display: block;">Contact Administrator to
+                        Initialize Modules</small></p>
+            </div>
+        </main>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast" class="toast"></div>
+
+    <!-- Loading -->
+    <div id="loadingOverlay" class="loading-overlay hidden">
+        <div class="spinner"></div>
+        <div class="loading-text">Processing...</div>
+    </div>
+
+    <script src="js/portal.js?v=1763902100"></script>
+</body>
+
+</html>

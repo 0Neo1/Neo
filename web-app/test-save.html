@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Test Cookie Save</title>
+</head>
+
+<body>
+    <h1>Test Cookie Save</h1>
+    <button onclick="testLogin()">1. Login</button>
+    <button onclick="testSaveCookie()">2. Save Cookie</button>
+    <div id="output" style="margin-top: 20px; white-space: pre-wrap; font-family: monospace;"></div>
+
+    <script>
+        const API_BASE_URL = '/api';
+        let token = '';
+
+        async function testLogin() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/auth/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username: 'abc', password: 'abc' })
+                });
+                const data = await response.json();
+                if (response.ok) {
+                    token = data.token;
+                    log('✅ Login successful! Token: ' + token.substring(0, 20) + '...');
+                } else {
+                    log('❌ Login failed: ' + JSON.stringify(data));
+                }
+            } catch (error) {
+                log('❌ Login error: ' + error.message);
+            }
+        }
+
+        async function testSaveCookie() {
+            if

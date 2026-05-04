@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Activate Admin Access</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .container {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 40px;
+            width: 100%;
+            max-width: 450px;
+            text-align: center;
+        }
+        h1 { color: #fff; font-size: 1.6em; margin-bottom: 10px; }
+        p { color: #888; margin-bottom: 20px; font-size: 0.95em; }
+        .activate-btn {
+            padding: 15px 40px;
+            background: linear-gradient(135deg, #00b894 0%, #00cec9 100%);
+            border: none;
+            border-radius: 10px;
+            color: #fff;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-bottom: 15px;
+        }
+        .activate-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(0,184,148,0.4); }
+        .status { padding: 12px; border-radius: 8px; margin-top: 15px; display: none; }
+        .status.success { display: block; background: rgba(40,167,69,0.2); border: 1px solid #28a745; color: #51cf66; }
+        .status.already { display: block; background: rgba(0,184,148,0.2); border: 1px solid #00b894; color: #00b894; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div style="font-size: 3em; margin-bottom: 15px;">🔑</div>
+        <h1>Activate Admin Access</h1>
+        <p>Click the button below to register this device for admin portal access.</p>
+        <div id="statusMsg" class="status"></div>
+        <button class="activate-btn" id="activateBtn" onclick="activateDevice()">🛡️ Activate This Device</button>
+        <br>
+        <a href="/" style="color: #888; font-size: 0.9em; text-decoration: none;">← Back to Portal</a>
+    </div>
+    <script>
+        const DEVICE_AUTH_KEY = 'neo_device_key';
+        const DEVICE_AUTH_TOKEN = 'c7208375f81be422f61bb11e4c70cbc61a894592e4a1edd6dfc86bcfc9651242';
+        const statusMsg = document.getElementById('statusMsg');
+
+        // Check if already activated
+        if (localStorage.getItem(DEVICE_AUTH_KEY) === DEVICE_AUTH_TOKEN) {
+            statusMsg.className = 'status already';
+            statusMsg.innerHTML = '✅ This device is already activated! <br><a href="admin-auth.html" style="color:#00b894;">Go to Admin Portal →</a>';
+            document.getElementById('activateBtn').textContent = '✅ Already Activated';
+        }
+
+        function activateDevice() {
+            localStorage.setItem(DEVICE_AUTH_KEY, DEVICE_AUTH_TOKEN);
+            statusMsg.className = 'status success';
+            statusMsg.innerHTML = '🎉 Device activated successfully! <br>Redirecting to Admin Portal...';
+            document.getElementById('activateBtn').textContent = '✅ Activated!';
+            document.getElementById('activateBtn').disabled = true;
+            setTimeout(() => { window.location.href = 'admin-auth.html'; }, 1500);
+        }
+    </script>
+</body>
+</html>

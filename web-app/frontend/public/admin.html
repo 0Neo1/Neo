@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Neo - Web Application</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script>
+        // Check admin authentication before loading page
+        const ADMIN_SESSION_KEY = 'neo_admin_authenticated';
+        if (sessionStorage.getItem(ADMIN_SESSION_KEY) !== 'true') {
+            window.location.href = 'admin-auth.html';
+        }
+    </script>
+</head>
+
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <h1>Neo - Admin Dashboard</h1>
+            <p class="subtitle">Manage and launch website profiles</p>
+            <a href="/" style="color: white; text-decoration: underline;">← Back to User Portal</a>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Add New Sections Container -->
+            <div class="add-sections-container">
+                <!-- Add New Config Section -->
+                <section class="card add-section">
+                    <h2>Add Profile A</h2>
+                    <form id="addCookieForm">
+                        <div class="form-group">
+                            <label for="websiteName">Website Name:</label>
+                            <input type="text" id="websiteName" placeholder="e.g., GitHub" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="websiteUrl">Website URL:</label>
+                            <input type="url" id="websiteUrl" placeholder="e.g., https://github.com" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="encodedCookies">Encoded Data:</label>
+                            <textarea id="encodedCookies" rows="5"
+                                placeholder="Paste encoded data from Neo extension..." required></textarea>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary">
+                            💾 Save Profile
+                        </button>
+                    </form>
+                </section>
+
+                <!-- Add New Profile B Section -->
+                <section class="card add-section">
+                    <h2>Add Profile B</h2>
+                    <form id="addSessionForm">
+                        <div class="form-group">
+                            <label for="sessionName">Website Name:</label>
+                            <input type="text" id="sessionName" placeholder="e.g., Netflix" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="encryptedSession">Encrypted Data String:</label>
+                            <textarea id="encryptedSession" rows="9"
+                                placeholder="Paste encrypted data string..." required></textarea>
+                            <small class="help-text">
+                                Copy from extension using "Copy Data".
+                            </small>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary">
+                            🔐 Save Profile
+                        </button>
+                    </form>
+                </section>
+            </div>
+
+            <!-- Saved Websites Section -->
+            <section class="card saved-websites-section">
+                <div class="section-header">
+                    <h2>Saved Websites</h2>
+                    <button id="refreshBtn" class="btn btn-secondary">
+                        🔄 Refresh
+                    </button>
+                </div>
+
+                <div id="websitesList" class="websites-list">
+                    <p class="no-data">No saved websites yet. Add one above!</p>
+                </div>
+            </section>
+
+            <!-- Active Instances Section -->
+            <section class="card active-sessions-section">
+                <div class="section-header">
+                    <h2>Active Instances</h2>
+                    <button id="refreshSessionsBtn" class="btn btn-secondary">
+                        🔄 Refresh
+                    </button>
+                </div>
+
+                <div id="sessionsList" class="sessions-list">
+                    <p class="no-data">No active instances</p>
+                </div>
+            </section>
+
+            <!-- User Management Section -->
+            <section class="card user-management-section">
+                <div class="section-header">
+                    <h2>👥 User Management</h2>
+                    <button onclick="renderUserManagement()" class="btn btn-secondary">
+                        🔄 Refresh
+                    </button>
+                </div>
+
+                <div id="userManagementList" class="users-list">
+                    <p class="no-data">Loading users...</p>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>Neo Web Application</p>
+        </footer>
+    </div>
+
+    <!-- Notification Toast -->
+    <div id="toast" class="toast"></div>
+
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="loading-overlay hidden">
+        <div class="spinner"></div>
+        <p>Loading...</p>
+    </div>
+
+    <script src="js/admin.js?v=1763902000"></script>
+</body>
+
+</html>

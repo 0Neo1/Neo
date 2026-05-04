@@ -1,0 +1,15 @@
+{
+  "name": "neo-local-launcher",
+  "version": "1.0.0",
+  "description": "Local launcher client for Neo Cookie Login - opens browsers on your machine",
+  "main": "launcher.js",
+  "scripts": {
+    "start": "node launcher.js"
+  },
+  "dependencies": {
+    "puppeteer": "^21.5.2"
+  },
+  "bin": {
+    "neo-launcher": "./launcher.js"
+  }
+}

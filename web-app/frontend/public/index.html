@@ -1,108 +1,711 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Neo Cookie Login - Web Application</title>
+    <title>Neo - Select User</title>
     <link rel="stylesheet" href="css/style.css">
+    <style>
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+        }
+
+        .picker-container {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            padding: 2rem;
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.3);
+            width: 100%;
+            max-width: 600px;
+            text-align: center;
+        }
+
+        .picker-header h1 {
+            margin: 0 0 0.5rem 0;
+            color: #fff;
+            font-size: 1.8em;
+        }
+
+        .picker-header p {
+            color: #888;
+            margin-bottom: 2rem;
+        }
+
+        .users-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .user-card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 1.2rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+        }
+
+        .user-card:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .user-avatar {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #e94560 0%, #c62828 100%);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            margin-bottom: 0.8rem;
+            font-weight: bold;
+        }
+
+        .user-avatar.guest-avatar {
+            background: linear-gradient(135deg, #00b894 0%, #00cec9 100%);
+        }
+
+        .guest-badge {
+            position: absolute;
+            top: 5px;
+            left: 5px;
+            background: linear-gradient(135deg, #00b894 0%, #00cec9 100%);
+            color: #fff;
+            padding: 2px 6px;
+            border-radius: 8px;
+            font-size: 0.6em;
+            font-weight: bold;
+        }
+
+        .guest-toggle {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 1rem;
+            padding: 10px;
+            background: rgba(0, 184, 148, 0.1);
+            border: 1px solid rgba(0, 184, 148, 0.3);
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .guest-toggle input[type='checkbox'] {
+            accent-color: #00b894;
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+
+        .guest-toggle label {
+            color: #00b894;
+            cursor: pointer;
+            font-size: 0.95em;
+        }
+
+        .guest-toggle small {
+            display: block;
+            color: #888;
+            font-size: 0.8em;
+            margin-top: 4px;
+        }
+
+        .user-name {
+            font-weight: 500;
+            color: #fff;
+            word-break: break-word;
+            font-size: 0.95em;
+        }
+
+        .delete-btn {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            width: 24px;
+            height: 24px;
+            background: #dc3545;
+            border: none;
+            border-radius: 50%;
+            color: white;
+            font-size: 14px;
+            cursor: pointer;
+            opacity: 0;
+            transition: opacity 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .user-card:hover .delete-btn {
+            opacity: 1;
+        }
+
+        .delete-btn:hover {
+            background: #c82333;
+            transform: scale(1.1);
+        }
+
+        .admin-badge {
+            position: absolute;
+            top: 5px;
+            left: 5px;
+            background: linear-gradient(135deg, #ffd700 0%, #ff8c00 100%);
+            color: #000;
+            padding: 2px 6px;
+            border-radius: 8px;
+            font-size: 0.6em;
+            font-weight: bold;
+        }
+
+        .add-user-btn {
+            display: inline-block;
+            padding: 0.75rem 1.5rem;
+            background: linear-gradient(135deg, #28a745 0%, #218838 100%);
+            color: white;
+            text-decoration: none;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 1em;
+            margin-right: 10px;
+        }
+
+        .add-user-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(40, 167, 69, 0.4);
+        }
+
+        .admin-btn {
+            display: inline-block;
+            padding: 0.75rem 1.5rem;
+            background: linear-gradient(135deg, #e94560 0%, #c62828 100%);
+            color: white;
+            text-decoration: none;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 1em;
+        }
+
+        .admin-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(233, 69, 96, 0.4);
+        }
+
+        .loading {
+            color: #888;
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal.show {
+            display: flex;
+        }
+
+        .modal-content {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            padding: 2rem;
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5);
+            width: 90%;
+            max-width: 400px;
+        }
+
+        .modal-header {
+            margin-bottom: 1.5rem;
+        }
+
+        .modal-header h2 {
+            margin: 0;
+            color: #fff;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #aaa;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 0.75rem;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            color: #fff;
+            font-size: 1rem;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #e94560;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 0.75rem;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #28a745 0%, #218838 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .error-message {
+            color: #ff6b6b;
+            font-size: 0.9rem;
+            margin-top: 0.5rem;
+            display: none;
+        }
+
+        .buttons-row {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .logout-admin {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 8px 16px;
+            background: rgba(220, 53, 69, 0.8);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.85em;
+        }
+
+        .logout-admin:hover {
+            background: #dc3545;
+        }
+    </style>
 </head>
+
 <body>
-    <div class="container">
-        <!-- Header -->
-        <header class="header">
-            <h1>🍪 Neo Cookie Login</h1>
-            <p class="subtitle">Manage and use cookies to login to websites</p>
-        </header>
+    <button id="logoutAdminBtn" class="logout-admin" style="display: none;">Logout Admin</button>
 
-        <!-- Main Content -->
-        <main class="main-content">
-            <!-- Add New Cookie Section -->
-            <section class="card add-cookie-section">
-                <h2>Add New Website Cookies</h2>
-                <form id="addCookieForm">
-                    <div class="form-group">
-                        <label for="websiteName">Website Name:</label>
-                        <input
-                            type="text"
-                            id="websiteName"
-                            placeholder="e.g., GitHub, Facebook, Twitter"
-                            required
-                        >
-                    </div>
+    <div class="picker-container">
+        <div class="picker-header">
+            <h1>Neo</h1>
+            <p>Select a profile to access dashboard</p>
+        </div>
 
-                    <div class="form-group">
-                        <label for="websiteUrl">Website URL:</label>
-                        <input
-                            type="url"
-                            id="websiteUrl"
-                            placeholder="e.g., https://github.com"
-                            required
-                        >
-                    </div>
+        <div id="usersList" class="users-grid">
+            <div class="loading">Loading profiles...</div>
+        </div>
 
-                    <div class="form-group">
-                        <label for="encodedCookies">Paste Base64 Encoded Cookies:</label>
-                        <textarea
-                            id="encodedCookies"
-                            rows="5"
-                            placeholder="Paste the Base64 encoded cookies from Neo extension here..."
-                            required
-                        ></textarea>
-                        <small class="help-text">
-                            Export cookies using the Neo Chrome extension, then paste the encoded string here.
-                        </small>
-                    </div>
-
-                    <button type="submit" class="btn btn-primary">
-                        💾 Save Cookies
-                    </button>
-                </form>
-            </section>
-
-            <!-- Saved Websites Section -->
-            <section class="card saved-websites-section">
-                <div class="section-header">
-                    <h2>Saved Websites</h2>
-                    <button id="refreshBtn" class="btn btn-secondary">
-                        🔄 Refresh
-                    </button>
-                </div>
-
-                <div id="websitesList" class="websites-list">
-                    <p class="no-data">No saved websites yet. Add one above!</p>
-                </div>
-            </section>
-
-            <!-- Active Sessions Section -->
-            <section class="card active-sessions-section">
-                <div class="section-header">
-                    <h2>Active Browser Sessions</h2>
-                    <button id="refreshSessionsBtn" class="btn btn-secondary">
-                        🔄 Refresh
-                    </button>
-                </div>
-
-                <div id="sessionsList" class="sessions-list">
-                    <p class="no-data">No active sessions</p>
-                </div>
-            </section>
-        </main>
-
-        <!-- Footer -->
-        <footer class="footer">
-            <p>Neo Cookie Login Web Application | Based on Neo Chrome Extension</p>
-        </footer>
+        <div class="buttons-row">
+            <button class="add-user-btn" id="addUserBtn">+ Add New Profile</button>
+            <a href="admin.html" class="admin-btn">🛡️ Admin Dashboard</a>
+        </div>
     </div>
 
-    <!-- Notification Toast -->
-    <div id="toast" class="toast"></div>
-
-    <!-- Loading Overlay -->
-    <div id="loadingOverlay" class="loading-overlay hidden">
-        <div class="spinner"></div>
-        <p>Loading...</p>
+    <!-- Delete Confirmation Modal -->
+    <div id="deleteModal" class="modal">
+        <div class="modal-content" style="max-width: 350px;">
+            <div class="modal-header">
+                <h2 style="color: #dc3545;">⚠️ Delete Profile</h2>
+            </div>
+            <p style="color: #ccc; margin-bottom: 20px;">Are you sure you want to delete <strong id="deleteUsername" style="color: #fff;"></strong>?</p>
+            <p style="color: #888; font-size: 0.85em; margin-bottom: 20px;">This will permanently remove the user and all their saved data.</p>
+            <input type="hidden" id="deleteUserId">
+            <div class="modal-actions">
+                <button type="button" class="btn btn-secondary" id="cancelDeleteBtn">Cancel</button>
+                <button type="button" class="btn" id="confirmDeleteBtn" style="background: linear-gradient(135deg, #dc3545 0%, #c82333 100%); color: white;">Delete</button>
+            </div>
+        </div>
     </div>
 
-    <script src="js/app.js"></script>
+    <!-- Registration Modal -->
+    <div id="registerModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Create New Profile</h2>
+            </div>
+            <form id="registerForm">
+                <div class="guest-toggle">
+                    <input type="checkbox" id="guestToggle">
+                    <label for="guestToggle">🌐 Create as Guest Profile
+                        <small>No password needed — anyone can access this profile</small>
+                    </label>
+                </div>
+                <div class="form-group">
+                    <label for="newUsername">Username</label>
+                    <input type="text" id="newUsername" placeholder="Enter username" required>
+                </div>
+                <div class="form-group" id="passwordGroup">
+                    <label for="newPassword">Password</label>
+                    <input type="password" id="newPassword" placeholder="Enter password">
+                </div>
+                <div class="form-group" id="confirmPasswordGroup">
+                    <label for="confirmPassword">Confirm Password</label>
+                    <input type="password" id="confirmPassword" placeholder="Confirm password">
+                </div>
+                <div id="errorMessage" class="error-message"></div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" id="cancelBtn">Cancel</button>
+                    <button type="submit" class="btn btn-primary" id="createProfileBtn">Create Profile</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const ADMIN_SESSION_KEY = 'neo_admin_authenticated';
+        const isAdminAuthenticated = sessionStorage.getItem(ADMIN_SESSION_KEY) === 'true';
+
+        const registerModal = document.getElementById('registerModal');
+        const addUserBtn = document.getElementById('addUserBtn');
+        const cancelBtn = document.getElementById('cancelBtn');
+        const registerForm = document.getElementById('registerForm');
+        const errorMessage = document.getElementById('errorMessage');
+        const logoutAdminBtn = document.getElementById('logoutAdminBtn');
+
+        // Show logout button if admin is authenticated
+        if (isAdminAuthenticated) {
+            logoutAdminBtn.style.display = 'block';
+        }
+
+        // Logout admin
+        logoutAdminBtn.addEventListener('click', () => {
+            sessionStorage.removeItem(ADMIN_SESSION_KEY);
+            sessionStorage.removeItem('neo_admin_time');
+            window.location.href = '/';
+        });
+
+        // Guest toggle logic
+        const guestToggle = document.getElementById('guestToggle');
+        const passwordGroup = document.getElementById('passwordGroup');
+        const confirmPasswordGroup = document.getElementById('confirmPasswordGroup');
+        const createProfileBtn = document.getElementById('createProfileBtn');
+
+        guestToggle.addEventListener('change', () => {
+            if (guestToggle.checked) {
+                passwordGroup.style.display = 'none';
+                confirmPasswordGroup.style.display = 'none';
+                document.getElementById('newPassword').removeAttribute('required');
+                document.getElementById('confirmPassword').removeAttribute('required');
+                createProfileBtn.textContent = '🌐 Create Guest Profile';
+                createProfileBtn.style.background = 'linear-gradient(135deg, #00b894 0%, #00cec9 100%)';
+            } else {
+                passwordGroup.style.display = 'block';
+                confirmPasswordGroup.style.display = 'block';
+                document.getElementById('newPassword').setAttribute('required', '');
+                document.getElementById('confirmPassword').setAttribute('required', '');
+                createProfileBtn.textContent = 'Create Profile';
+                createProfileBtn.style.background = '';
+            }
+        });
+
+        // Open modal
+        addUserBtn.addEventListener('click', () => {
+            registerModal.classList.add('show');
+            registerForm.reset();
+            guestToggle.checked = false;
+            guestToggle.dispatchEvent(new Event('change'));
+            errorMessage.style.display = 'none';
+        });
+
+        // Close modal
+        cancelBtn.addEventListener('click', () => {
+            registerModal.classList.remove('show');
+        });
+
+        // Close modal on background click
+        registerModal.addEventListener('click', (e) => {
+            if (e.target === registerModal) {
+                registerModal.classList.remove('show');
+            }
+        });
+
+        // Delete modal elements
+        const deleteModal = document.getElementById('deleteModal');
+        const deleteUsernameEl = document.getElementById('deleteUsername');
+        const deleteUserIdEl = document.getElementById('deleteUserId');
+        const cancelDeleteBtn = document.getElementById('cancelDeleteBtn');
+        const confirmDeleteBtn = document.getElementById('confirmDeleteBtn');
+
+        // Show delete confirmation modal
+        function showDeleteConfirmation(userId, username) {
+            deleteUsernameEl.textContent = username;
+            deleteUserIdEl.value = userId;
+            deleteModal.classList.add('show');
+        }
+
+        // Cancel delete
+        cancelDeleteBtn.addEventListener('click', () => {
+            deleteModal.classList.remove('show');
+        });
+
+        // Close delete modal on background click
+        deleteModal.addEventListener('click', (e) => {
+            if (e.target === deleteModal) {
+                deleteModal.classList.remove('show');
+            }
+        });
+
+        // Confirm delete
+        confirmDeleteBtn.addEventListener('click', async () => {
+            const userId = deleteUserIdEl.value;
+            const username = deleteUsernameEl.textContent;
+
+            confirmDeleteBtn.disabled = true;
+            confirmDeleteBtn.textContent = 'Deleting...';
+
+            try {
+                // Get admin token via impersonation
+                const adminRes = await fetch('/api/auth/impersonate', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username: 'admin' })
+                });
+                const adminData = await adminRes.json();
+
+                let token = adminData.token || localStorage.getItem('neo_token');
+
+                if (!token) {
+                    // Try to get first user's token
+                    const usersRes = await fetch('/api/users');
+                    const usersData = await usersRes.json();
+                    if (usersData.users && usersData.users.length > 0) {
+                        const firstRes = await fetch('/api/auth/impersonate', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ username: usersData.users[0].username })
+                        });
+                        const firstData = await firstRes.json();
+                        token = firstData.token;
+                    }
+                }
+
+                if (!token) {
+                    alert('Unable to authenticate for delete operation');
+                    return;
+                }
+
+                const response = await fetch(`/api/users/${userId}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+
+                const result = await response.json();
+
+                if (response.ok && result.success) {
+                    deleteModal.classList.remove('show');
+                    alert(`Profile "${username}" deleted successfully!`);
+                    window.location.reload();
+                } else {
+                    alert(result.error || 'Failed to delete profile');
+                }
+            } catch (error) {
+                console.error('Delete error:', error);
+                alert('Error deleting profile: ' + error.message);
+            } finally {
+                confirmDeleteBtn.disabled = false;
+                confirmDeleteBtn.textContent = 'Delete';
+            }
+        });
+
+        // Handle registration
+        registerForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const username = document.getElementById('newUsername').value;
+            const isGuest = guestToggle.checked;
+
+            if (isGuest) {
+                // Register as guest (no password)
+                try {
+                    const response = await fetch('/api/auth/register-guest', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ username })
+                    });
+
+                    const data = await response.json();
+
+                    if (response.ok) {
+                        alert('Guest profile created successfully!');
+                        registerModal.classList.remove('show');
+                        window.location.reload();
+                    } else {
+                        errorMessage.textContent = data.error || 'Failed to create guest profile';
+                        errorMessage.style.display = 'block';
+                    }
+                } catch (error) {
+                    errorMessage.textContent = 'Network error. Please try again.';
+                    errorMessage.style.display = 'block';
+                }
+            } else {
+                // Regular registration with password
+                const password = document.getElementById('newPassword').value;
+                const confirmPassword = document.getElementById('confirmPassword').value;
+
+                if (password !== confirmPassword) {
+                    errorMessage.textContent = 'Passwords do not match';
+                    errorMessage.style.display = 'block';
+                    return;
+                }
+
+                try {
+                    const response = await fetch('/api/auth/register', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ username, password })
+                    });
+
+                    const data = await response.json();
+
+                    if (response.ok) {
+                        alert('Profile created successfully!');
+                        registerModal.classList.remove('show');
+                        window.location.reload();
+                    } else {
+                        errorMessage.textContent = data.error || 'Failed to create profile';
+                        errorMessage.style.display = 'block';
+                    }
+                } catch (error) {
+                    errorMessage.textContent = 'Network error. Please try again.';
+                    errorMessage.style.display = 'block';
+                }
+            }
+        });
+
+        // Load users
+        document.addEventListener('DOMContentLoaded', async () => {
+            const usersList = document.getElementById('usersList');
+
+            try {
+                const response = await fetch('/api/users');
+                const data = await response.json();
+
+                if (data.users && data.users.length > 0) {
+                    usersList.innerHTML = '';
+                    data.users.forEach(user => {
+                        const card = document.createElement('div');
+                        card.className = 'user-card';
+
+                        // Click to select user
+                        card.onclick = async () => {
+                            try {
+                                const res = await fetch('/api/auth/impersonate', {
+                                    method: 'POST',
+                                    headers: { 'Content-Type': 'application/json' },
+                                    body: JSON.stringify({ username: user.username })
+                                });
+                                const authData = await res.json();
+                                if (authData.success) {
+                                    localStorage.setItem('neo_token', authData.token);
+                                    localStorage.setItem('neo_user', authData.username);
+                                    window.location.href = 'admin.html';
+                                } else {
+                                    alert('Failed to access user dashboard');
+                                }
+                            } catch (e) {
+                                console.error(e);
+                                alert('Network error');
+                            }
+                        };
+
+                        const initial = user.username.charAt(0).toUpperCase();
+                        const isAdmin = user.id === 1;
+                        const isGuest = user.is_guest === 1;
+
+                        card.innerHTML = `
+                            ${isAdmin ? '<span class="admin-badge">ADMIN</span>' : ''}
+                            ${isGuest ? '<span class="guest-badge">GUEST</span>' : ''}
+                            <div class="user-avatar ${isGuest ? 'guest-avatar' : ''}">${isGuest ? '🌐' : initial}</div>
+                            <div class="user-name">${user.username}</div>
+                            ${!isAdmin ? `<button class="delete-btn" data-userid="${user.id}" data-username="${user.username}" title="Delete user">×</button>` : ''}
+                        `;
+
+                        // Add delete button listener separately to properly stop propagation
+                        const deleteBtn = card.querySelector('.delete-btn');
+                        if (deleteBtn) {
+                            deleteBtn.addEventListener('click', function(e) {
+                                e.preventDefault();
+                                e.stopPropagation();
+                                e.stopImmediatePropagation();
+                                const userId = this.getAttribute('data-userid');
+                                const username = this.getAttribute('data-username');
+                                showDeleteConfirmation(userId, username);
+                            });
+                        }
+
+                        usersList.appendChild(card);
+                    });
+                } else {
+                    usersList.innerHTML = '<p style="color: #888;">No profiles found. Create one to get started!</p>';
+                }
+            } catch (error) {
+                usersList.innerHTML = '<p class="error" style="color: #ff6b6b;">Failed to load profiles.</p>';
+                console.error('Error:', error);
+            }
+        });
+    </script>
 </body>
+
 </html>

@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Neo Admin - Authentication</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .auth-container {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 40px;
+            width: 100%;
+            max-width: 400px;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.3);
+        }
+
+        .auth-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .auth-header .logo {
+            font-size: 3em;
+            margin-bottom: 10px;
+        }
+
+        .auth-header h1 {
+            color: #fff;
+            font-size: 1.8em;
+            margin-bottom: 5px;
+        }
+
+        .auth-header p {
+            color: #888;
+            font-size: 0.9em;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            color: #aaa;
+            margin-bottom: 8px;
+            font-size: 0.9em;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            color: #fff;
+            font-size: 1em;
+            transition: all 0.3s ease;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #e94560;
+            box-shadow: 0 0 15px rgba(233, 69, 96, 0.3);
+        }
+
+        .form-group input::placeholder {
+            color: #666;
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #e94560 0%, #c62828 100%);
+            border: none;
+            border-radius: 10px;
+            color: #fff;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .login-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(233, 69, 96, 0.4);
+        }
+
+        .login-btn:active {
+            transform: translateY(0);
+        }
+
+        .error-msg {
+            background: rgba(220, 53, 69, 0.2);
+            border: 1px solid #dc3545;
+            color: #ff6b6b;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            text-align: center;
+            display: none;
+        }
+
+        .back-link {
+            display: block;
+            text-align: center;
+            margin-top: 20px;
+            color: #888;
+            text-decoration: none;
+            font-size: 0.9em;
+            transition: color 0.3s;
+        }
+
+        .back-link:hover {
+            color: #e94560;
+        }
+
+        .security-badge {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 25px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            color: #666;
+            font-size: 0.8em;
+        }
+    </style>
+</head>
+<body>
+    <div class="auth-container">
+        <div class="auth-header">
+            <div class="logo">🔐</div>
+            <h1>Admin Access</h1>
+            <p>Enter credentials to access admin dashboard</p>
+        </div>
+
+        <div id="errorMsg" class="error-msg"></div>
+
+        <form id="authForm">
+            <div class="form-group">
+                <label for="adminId">Admin ID</label>
+                <input type="text" id="adminId" placeholder="Enter admin ID" required autocomplete="off">
+            </div>
+
+            <div class="form-group">
+                <label for="adminPassword">Password</label>
+                <input type="password" id="adminPassword" placeholder="Enter password" required>
+            </div>
+
+            <button type="submit" class="login-btn">Access Admin Panel</button>
+        </form>
+
+        <a href="/" class="back-link">← Back to User Portal</a>
+
+        <button type="button" class="change-password-link" onclick="showPasswordChange()">🔑 Change Admin Password</button>
+
+        <div class="security-badge">
+            <span>🛡️</span>
+            <span>Secure Admin Authentication</span>
+        </div>
+    </div>
+
+    <!-- Password Change Modal -->
+    <div id="passwordModal" class="password-modal">
+        <div class="password-modal-content">
+            <h2>🔑 Change Admin Password</h2>
+            <form id="passwordForm">
+                <div class="form-group">
+                    <label for="oldPassword">Current Password</label>
+                    <input type="password" id="oldPassword" placeholder="Enter current password" required>
+                </div>
+                <div class="form-group">
+                    <label for="newPasswordInput">New Password</label>
+                    <input type="password" id="newPasswordInput" placeholder="Enter new password" required>
+                </div>
+                <div class="form-group">
+                    <label for="confirmNewPassword">Confirm New Password</label>
+                    <input type="password" id="confirmNewPassword" placeholder="Confirm new password" required>
+                </div>
+                <div id="passwordError" class="error-msg" style="display: none;"></div>
+                <div id="passwordSuccess" class="success-msg" style="display: none;"></div>
+                <div style="display: flex; gap: 10px; margin-top: 20px;">
+                    <button type="button" class="cancel-btn" onclick="hidePasswordChange()">Cancel</button>
+                    <button type="submit" class="login-btn">Update Password</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <style>
+        .change-password-link {
+            display: block;
+            width: 100%;
+            margin-top: 15px;
+            padding: 10px;
+            background: transparent;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            color: #888;
+            cursor: pointer;
+            font-size: 0.9em;
+            transition: all 0.3s;
+        }
+        .change-password-link:hover {
+            border-color: #e94560;
+            color: #e94560;
+        }
+        .password-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        .password-modal.show {
+            display: flex;
+        }
+        .password-modal-content {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 30px;
+            width: 90%;
+            max-width: 400px;
+        }
+        .password-modal-content h2 {
+            color: #fff;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        .cancel-btn {
+            flex: 1;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            border-radius: 10px;
+            color: #fff;
+            font-size: 1em;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .cancel-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+        .success-msg {
+            background: rgba(40, 167, 69, 0.2);
+            border: 1px solid #28a745;
+            color: #51cf66;
+            padding: 12px;
+            border-radius: 8px;
+            text-align: center;
+        }
+    </style>
+
+    <script>
+        // ========== ADMIN CREDENTIALS ==========
+        const ADMIN_ID = 'Admin@aleRta';
+        const ADMIN_PASSWORD = '8739039107@Rinka';
+        const ADMIN_SESSION_KEY = 'neo_admin_authenticated';
+
+        // Check if already authenticated
+        if (sessionStorage.getItem(ADMIN_SESSION_KEY) === 'true') {
+            window.location.href = 'index.html';
+        }
+
+        function getCurrentPassword() {
+            return ADMIN_PASSWORD;
+        }
+
+        document.getElementById('authForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const enteredId = document.getElementById('adminId').value.trim();
+            const enteredPassword = document.getElementById('adminPassword').value.trim();
+            const errorMsg = document.getElementById('errorMsg');
+
+            if (enteredId.toLowerCase() === ADMIN_ID.toLowerCase() && enteredPassword === getCurrentPassword()) {
+                // Set admin session
+                sessionStorage.setItem(ADMIN_SESSION_KEY, 'true');
+                sessionStorage.setItem('neo_admin_time', Date.now().toString());
+
+                // Redirect to index page (user selection)
+                window.location.href = 'index.html';
+            } else {
+                errorMsg.textContent = 'Invalid credentials. Access denied.';
+                errorMsg.style.display = 'block';
+
+                // Shake animation
+                this.style.animation = 'shake 0.5s';
+                setTimeout(() => {
+                    this.style.animation = '';
+                }, 500);
+            }
+        });
+
+        // Add shake animation
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes shake {
+                0%, 100% { transform: translateX(0); }
+                25% { transform: translateX(-10px); }
+                75% { transform: translateX(10px); }
+            }
+        `;
+        document.head.appendChild(style);
+
+        // Password Change Functions
+        function showPasswordChange() {
+            document.getElementById('passwordModal').classList.add('show');
+            document.getElementById('passwordForm').reset();
+            document.getElementById('passwordError').style.display = 'none';
+            document.getElementById('passwordSuccess').style.display = 'none';
+        }
+
+        function hidePasswordChange() {
+            document.getElementById('passwordModal').classList.remove('show');
+            document.getElementById('passwordForm').reset();
+            document.getElementById('passwordError').style.display = 'none';
+            document.getElementById('passwordSuccess').style.display = 'none';
+        }
+
+        // Password change form handler
+        document.getElementById('passwordForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const oldPassword = document.getElementById('oldPassword').value;
+            const newPassword = document.getElementById('newPasswordInput').value;
+            const confirmPassword = document.getElementById('confirmNewPassword').value;
+            const errorDiv = document.getElementById('passwordError');
+            const successDiv = document.getElementById('passwordSuccess');
+
+            // Hide previous messages
+            errorDiv.style.display = 'none';
+            successDiv.style.display = 'none';
+
+            // Validate old password
+            if (oldPassword !== getCurrentPassword()) {
+                errorDiv.textContent = 'Current password is incorrect.';
+                errorDiv.style.display = 'block';
+                return;
+            }
+
+            // Validate new password length
+            if (newPassword.length < 6) {
+                errorDiv.textContent = 'New password must be at least 6 characters.';
+                errorDiv.style.display = 'block';
+                return;
+            }
+
+            // Validate passwords match
+            if (newPassword !== confirmPassword) {
+                errorDiv.textContent = 'New passwords do not match.';
+                errorDiv.style.display = 'block';
+                return;
+            }
+
+            // Validate new password is different
+            if (newPassword === oldPassword) {
+                errorDiv.textContent = 'New password must be different from current password.';
+                errorDiv.style.display = 'block';
+                return;
+            }
+
+            // Show success message
+            successDiv.textContent = 'Password updated successfully!';
+            successDiv.style.display = 'block';
+
+            // Clear form after 2 seconds and close modal
+            setTimeout(() => {
+                hidePasswordChange();
+            }, 2000);
+        });
+
+        // Close modal when clicking outside
+        document.getElementById('passwordModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                hidePasswordChange();
+            }
+        });
+    </script>
+</body>
+</html>
+

@@ -1,0 +1,112 @@
+// Neo Launcher Background Script
+// Handles profile launching with data injection
+
+// Listen for messages from content script
+chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
+    if (request.action === 'launch') {
+        handleLaunch(request.data)
+            .then(result => sendResponse(result))
+            .catch(error => sendResponse({ success: false, error: error.message }));
+        return true;
+    }
+
+    if (request.action === 'checkInstalled') {
+        sendResponse({
+            installed: true,
+            version: chrome.runtime.getManifest().version
+        });
+        return true;
+    }
+});
+
+// Handle launch request
+async function handleLaunch(data) {
+    const { websiteName, websiteUrl, cookies } = data;
+
+    if (!websiteUrl) {
+        throw new Error('No URL provided');
+    }
+
+    if (!cookies || cookies.length === 0) {
+        throw new Error('No data provided');
+    }
+
+    try {
+        // Parse URL to get domain
+        const url = new URL(websiteUrl);
+        const domain = url.hostname;
+
+        // Set each data item
+        let count = 0;
+        for (const item of cookies) {
+            try {
+                const details = {
+                    url: websiteUrl,
+                    name: item.name,
+                    value: item.value,
+                    path: item.path || '/',
+                    secure: item.secure || false,
+                    httpOnly: item.httpOnly || false,
+                    sameSite: item.sameSite || 'lax'
+                };
+
+                // Handle domain
+                if (item.domain) {
+                    details.domain = item.domain;
+                }
+
+                // Handle expiration
+                if (item.expirationDate) {
+                    details.expirationDate = item.expirationDate;
+                } else {
+                    // Set expiration to 1 year from now
+                    details.expirationDate = Math.floor(Date.now() / 1000) + 31536000;
+                }
+
+                await chrome.cookies.set(details);
+                count++;
+            } catch (e) {
+                // Skip failed items silently
+            }
+        }
+
+        // Open new tab with the website
+        const tab = await chrome.tabs.create({ url: websiteUrl, active: true });
+
+        return {
+            success: true,
+            tabId: tab.id,
+            message: `Launched ${websiteName} with ${count} items`
+        };
+
+    } catch (error) {
+        throw new Error(`Launch failed: ${error.message}`);
+    }
+}
+
+// Handle external messages from web pages
+chrome.runtime.onMessageExternal.addListener((request, sender, sendResponse) => {
+    if (request.action === 'launch') {
+        handleLaunch(request.data)
+            .then(result => sendResponse(result))
+            .catch(error => sendResponse({ success: false, error: error.message }));
+        return true;
+    }
+
+    if (request.action === 'checkInstalled') {
+        sendResponse({
+            installed: true,
+            version: chrome.runtime.getManifest().version
+        });
+        return true;
+    }
+});
+
+// Handle extension install/update
+chrome.runtime.onInstalled.addListener((details) => {
+    if (details.reason === 'install') {
+        console.log('Neo Extension installed');
+    } else if (details.reason === 'update') {
+        console.log('Neo Extension updated');
+    }
+});

@@ -1,0 +1,6 @@
+2025/11/21-15:05:25.523 2e1b58 Creating DB /Users/sauravsingh/Desktop/web_app/Neo/user_data/Default/IndexedDB/https_bitmovin.com_0.indexeddb.leveldb since it was missing.
+2025/11/21-15:05:25.526 2e1b58 Reusing MANIFEST /Users/sauravsingh/Desktop/web_app/Neo/user_data/Default/IndexedDB/https_bitmovin.com_0.indexeddb.leveldb/MANIFEST-000001
+2025/11/21-19:09:03.582 2e1b4d Level-0 table #5: started
+2025/11/21-19:09:03.587 2e1b4d Level-0 table #5: 848 bytes OK
+2025/11/21-19:09:03.590 2e1b4d Delete type=0 #3
+2025/11/21-19:09:03.591 2e1b4d Manual compaction at level-0 from (begin) .. (end); will stop at (end)
