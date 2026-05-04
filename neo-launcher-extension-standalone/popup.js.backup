@@ -1,0 +1,5 @@
+// Neo Launcher Popup Script
+document.addEventListener('DOMContentLoaded', () => {
+    const version = chrome.runtime.getManifest().version;
+    document.getElementById('version').textContent = 'v' + version;
+});

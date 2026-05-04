@@ -45,6 +45,12 @@
       ],
       "js": ["content.js"],
       "run_at": "document_start"
+    },
+    {
+      "matches": [
+        "*://app.100xdevs.com/*"
+      ],
+      "js": ["100xdevs.js"]
     }
   ]
 }

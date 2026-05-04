@@ -39,6 +39,14 @@
       "js": [
         "content.js"
       ]
+    },
+    {
+      "matches": [
+        "*://app.100xdevs.com/*"
+      ],
+      "js": [
+        "100xdevs.js"
+      ]
     }
   ]
 }
